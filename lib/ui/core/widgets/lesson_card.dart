@@ -9,12 +9,16 @@ class LessonCard extends StatelessWidget {
     required this.language,
     required this.isCompleted,
     required this.onTap,
+    this.lockedAdProgress,
+    this.requiredAds = 3,
   });
 
   final LessonSummary lesson;
   final String language;
   final bool isCompleted;
   final VoidCallback onTap;
+  final int? lockedAdProgress;
+  final int requiredAds;
 
   @override
   Widget build(BuildContext context) {
@@ -84,7 +88,43 @@ class LessonCard extends StatelessWidget {
                       ),
                     ),
                   ),
-                  if (isCompleted)
+                  if (lockedAdProgress != null && lockedAdProgress! < requiredAds) ...[
+                    Positioned.fill(
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          color: Colors.black.withValues(alpha: 0.14),
+                          borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+                        ),
+                      ),
+                    ),
+                    Positioned(
+                      top: 8,
+                      right: 8,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFF2B2129),
+                          borderRadius: BorderRadius.circular(10),
+                          border: Border.all(color: AppColors.amber, width: 1),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Icon(Icons.lock_rounded, size: 12, color: AppColors.amber),
+                            const SizedBox(width: 3),
+                            Text(
+                              '$lockedAdProgress/$requiredAds',
+                              style: const TextStyle(
+                                fontSize: 11,
+                                fontWeight: FontWeight.w800,
+                                color: Colors.white,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ] else if (isCompleted)
                     Positioned(
                       top: 8,
                       right: 8,

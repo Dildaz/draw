@@ -19,15 +19,39 @@ void main() {
   runApp(DrawTogetherApp(controller: controller));
 }
 
-class DrawTogetherApp extends StatelessWidget {
+class DrawTogetherApp extends StatefulWidget {
   const DrawTogetherApp({super.key, required this.controller});
 
   final AppController controller;
 
   @override
+  State<DrawTogetherApp> createState() => _DrawTogetherAppState();
+}
+
+class _DrawTogetherAppState extends State<DrawTogetherApp> with WidgetsBindingObserver {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      widget.controller.adService.showAppOpenAdIfAvailable();
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
     return AppStateScope(
-      controller: controller,
+      controller: widget.controller,
       child: MaterialApp(
         title: 'Drawing Together Neon',
         debugShowCheckedModeBanner: false,

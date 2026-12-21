@@ -143,7 +143,9 @@ class _PreviewPageState extends State<PreviewPage> {
                       : app.t('Quick buddy'),
                   icon: Icons.bolt_rounded,
                   color: AppColors.coral,
-                  onPressed: () {
+                  onPressed: () async {
+                    await app.adService.showInterstitial();
+                    if (!context.mounted) return;
                     if (widget.preselectedPartner != null) {
                       Navigator.of(context).pushReplacement(
                         MaterialPageRoute(
@@ -171,7 +173,9 @@ class _PreviewPageState extends State<PreviewPage> {
                         color: AppColors.sky,
                         height: 48,
                         fontSize: 15,
-                        onPressed: () {
+                        onPressed: () async {
+                          await app.adService.showInterstitial();
+                          if (!context.mounted) return;
                           Navigator.of(context).pushReplacement(
                             MaterialPageRoute(builder: (_) => LobbyPage(lesson: detail)),
                           );
@@ -186,7 +190,9 @@ class _PreviewPageState extends State<PreviewPage> {
                         color: AppColors.green,
                         height: 48,
                         fontSize: 15,
-                        onPressed: () {
+                        onPressed: () async {
+                          await app.adService.showInterstitial();
+                          if (!context.mounted) return;
                           Navigator.of(context).pushReplacement(
                             MaterialPageRoute(
                               builder: (_) => DrawPage(
@@ -205,7 +211,9 @@ class _PreviewPageState extends State<PreviewPage> {
                   label: app.t('Draw Now'),
                   icon: Icons.brush_rounded,
                   color: AppColors.green,
-                  onPressed: () {
+                  onPressed: () async {
+                    await app.adService.showInterstitial();
+                    if (!context.mounted) return;
                     Navigator.of(context).pushReplacement(
                       MaterialPageRoute(
                         builder: (_) => DrawPage(

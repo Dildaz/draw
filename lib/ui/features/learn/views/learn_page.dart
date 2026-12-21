@@ -142,7 +142,12 @@ class _LearnPageState extends State<LearnPage> {
                       final cat = kLessonCategories[i];
                       final selected = _selectedCat == cat.id;
                       return GestureDetector(
-                        onTap: () => setState(() => _selectedCat = cat.id),
+                        onTap: () async {
+                          if (_selectedCat == cat.id) return;
+                          await app.adService.showInterstitial();
+                          if (!mounted) return;
+                          setState(() => _selectedCat = cat.id);
+                        },
                         child: Container(
                           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                           decoration: BoxDecoration(

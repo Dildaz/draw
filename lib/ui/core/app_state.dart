@@ -164,6 +164,25 @@ class AppController extends ChangeNotifier {
     notifyListeners();
   }
 
+  static const int kRewardsToUnlockBuddyLesson = 3;
+
+  int lessonAdCount(String lessonId) => _profile.lessonAdProgress[lessonId] ?? 0;
+
+  bool isBuddyLessonUnlocked(LessonSummary lesson) {
+    if (!lesson.isTwoPlayer) return true;
+    return lessonAdCount(lesson.id) >= kRewardsToUnlockBuddyLesson;
+  }
+
+  Future<int> incrementLessonAdProgress(String lessonId) async {
+    final next = Map<String, int>.from(_profile.lessonAdProgress);
+    final updated = (next[lessonId] ?? 0) + 1;
+    next[lessonId] = updated;
+    _profile = _profile.copyWith(lessonAdProgress: next);
+    await _repo.saveProfile(_profile);
+    notifyListeners();
+    return updated;
+  }
+
   Future<void> resetAll() async {
     await _repo.resetProfile();
     _profile = await _repo.loadProfile();

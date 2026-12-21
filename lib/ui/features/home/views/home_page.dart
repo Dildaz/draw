@@ -19,6 +19,97 @@ class HomePage extends StatefulWidget {
 class _HomePageState extends State<HomePage> {
   String _selectedCat = 'all';
 
+  Future<void> _onCategoryTap(AppController app, String catId) async {
+    if (_selectedCat == catId) return;
+    await app.adService.showInterstitial();
+    if (!mounted) return;
+    setState(() => _selectedCat = catId);
+  }
+
+  Future<void> _onBuddyLessonTap(AppController app, LessonSummary lesson) async {
+    if (app.isBuddyLessonUnlocked(lesson)) {
+      Navigator.of(context).push(
+        MaterialPageRoute(builder: (_) => PreviewPage(summary: lesson)),
+      );
+      return;
+    }
+
+    final title = lesson.titleFor(app.language);
+    await showDialog<void>(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setDialogState) {
+          final watched = app.lessonAdCount(lesson.id);
+          const total = AppController.kRewardsToUnlockBuddyLesson;
+          final remaining = (total - watched).clamp(0, total);
+          return AlertDialog(
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+            title: Text('Unlock $title'),
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  'Watch $remaining more short video${remaining == 1 ? '' : 's'} to unlock this buddy drawing.',
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+                ),
+                const SizedBox(height: 14),
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(8),
+                  child: LinearProgressIndicator(
+                    value: watched / total,
+                    minHeight: 10,
+                    backgroundColor: AppColors.cardBorder,
+                    valueColor: const AlwaysStoppedAnimation(AppColors.amberDark),
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  '$watched / $total videos watched',
+                  style: const TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w800,
+                    color: AppColors.amberDark,
+                  ),
+                ),
+              ],
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(ctx),
+                child: Text(app.t('Cancel')),
+              ),
+              ElevatedButton.icon(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.coral,
+                  foregroundColor: Colors.white,
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                ),
+                icon: const Icon(Icons.play_circle_fill_rounded, size: 20),
+                label: Text(watched + 1 >= total ? 'Watch & Unlock' : 'Watch Video (${watched + 1}/$total)'),
+                onPressed: () async {
+                  final earned = await app.adService.showRewardedAd();
+                  if (!earned || !ctx.mounted) return;
+                  final count = await app.incrementLessonAdProgress(lesson.id);
+                  if (count >= total) {
+                    if (ctx.mounted) Navigator.pop(ctx);
+                    if (mounted) {
+                      Navigator.of(context).push(
+                        MaterialPageRoute(builder: (_) => PreviewPage(summary: lesson)),
+                      );
+                    }
+                  } else if (ctx.mounted) {
+                    setDialogState(() {});
+                  }
+                },
+              ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final app = AppStateScope.of(context);
@@ -101,9 +192,7 @@ class _HomePageState extends State<HomePage> {
                         title: featured.titleFor(app.language),
                         subtitle: app.t('Draw with a buddy'),
                         previewAsset: featured.previewAsset,
-                        onTap: () => Navigator.of(context).push(
-                          MaterialPageRoute(builder: (_) => PreviewPage(summary: featured)),
-                        ),
+                        onTap: () => _onBuddyLessonTap(app, featured),
                       ),
                     const SizedBox(width: 12),
                     _bannerCard(
@@ -136,7 +225,7 @@ class _HomePageState extends State<HomePage> {
                       final cat = kLessonCategories[i];
                       final selected = _selectedCat == cat.id;
                       return GestureDetector(
-                        onTap: () => setState(() => _selectedCat = cat.id),
+                        onTap: () => _onCategoryTap(app, cat.id),
                         child: AnimatedContainer(
                           duration: const Duration(milliseconds: 160),
                           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
@@ -188,9 +277,9 @@ class _HomePageState extends State<HomePage> {
                       lesson: lesson,
                       language: app.language,
                       isCompleted: doneSet.contains(lesson.id),
-                      onTap: () => Navigator.of(context).push(
-                        MaterialPageRoute(builder: (_) => PreviewPage(summary: lesson)),
-                      ),
+                      lockedAdProgress: app.lessonAdCount(lesson.id),
+                      requiredAds: AppController.kRewardsToUnlockBuddyLesson,
+                      onTap: () => _onBuddyLessonTap(app, lesson),
                     );
                   },
                   childCount: filtered.length,

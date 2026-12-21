@@ -6,6 +6,7 @@ import '../app_theme.dart';
 
 /// Policy-compliant adaptive AdMob banner container.
 ///
+/// - Automatically retries loading once `adService.canRequestAds` becomes true.
 /// - Renders with clear separation and hairline border to prevent accidental clicks.
 /// - Never placed on the active drawing canvas.
 /// - Gracefully collapses to zero height on web/desktop or when no ad is available.
@@ -19,13 +20,12 @@ class AdBannerSlot extends StatefulWidget {
 class _AdBannerSlotState extends State<AdBannerSlot> {
   BannerAd? _bannerAd;
   bool _loaded = false;
-  bool _startedLoading = false;
+  bool _isLoading = false;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (!_startedLoading) {
-      _startedLoading = true;
+    if (!_loaded && !_isLoading) {
       _loadBanner();
     }
   }
@@ -38,8 +38,12 @@ class _AdBannerSlotState extends State<AdBannerSlot> {
     final width = MediaQuery.of(context).size.width.truncate();
     if (width <= 0) return;
 
+    _isLoading = true;
     final size = await AdSize.getLargeAnchoredAdaptiveBannerAdSize(width);
-    if (size == null || !mounted) return;
+    if (size == null || !mounted) {
+      _isLoading = false;
+      return;
+    }
 
     final banner = BannerAd(
       adUnitId: AdConfig.bannerUnitId,
@@ -52,11 +56,13 @@ class _AdBannerSlotState extends State<AdBannerSlot> {
             return;
           }
           setState(() {
+            _isLoading = false;
             _bannerAd = ad as BannerAd;
             _loaded = true;
           });
         },
         onAdFailedToLoad: (ad, _) {
+          _isLoading = false;
           ad.dispose();
         },
       ),

@@ -212,6 +212,7 @@ class PlayerProfile {
     this.completedLessonIds = const [],
     this.artworks = const [],
     this.unlockedFrames = const [0, 1],
+    this.lessonAdProgress = const {},
   });
 
   final bool onboardingDone;
@@ -234,6 +235,7 @@ class PlayerProfile {
   final List<String> completedLessonIds;
   final List<ArtworkRecord> artworks;
   final List<int> unlockedFrames;
+  final Map<String, int> lessonAdProgress;
 
   String get avatarAsset =>
       'assets/images/avatars/avatar_${avatarIndex.clamp(0, 15).toString().padLeft(2, '0')}.png';
@@ -277,6 +279,7 @@ class PlayerProfile {
     List<String>? completedLessonIds,
     List<ArtworkRecord>? artworks,
     List<int>? unlockedFrames,
+    Map<String, int>? lessonAdProgress,
   }) {
     return PlayerProfile(
       onboardingDone: onboardingDone ?? this.onboardingDone,
@@ -299,6 +302,7 @@ class PlayerProfile {
       completedLessonIds: completedLessonIds ?? this.completedLessonIds,
       artworks: artworks ?? this.artworks,
       unlockedFrames: unlockedFrames ?? this.unlockedFrames,
+      lessonAdProgress: lessonAdProgress ?? this.lessonAdProgress,
     );
   }
 
@@ -323,6 +327,7 @@ class PlayerProfile {
         'completedLessonIds': completedLessonIds,
         'artworks': artworks.map((a) => a.toJson()).toList(),
         'unlockedFrames': unlockedFrames,
+        'lessonAdProgress': lessonAdProgress,
       };
 
   String toJsonString() => jsonEncode(toJson());
@@ -355,6 +360,8 @@ class PlayerProfile {
       unlockedFrames: (json['unlockedFrames'] as List<dynamic>? ?? [0, 1])
           .map((e) => (e as num).toInt())
           .toList(),
+      lessonAdProgress: (json['lessonAdProgress'] as Map<String, dynamic>? ?? {})
+          .map((k, v) => MapEntry(k, (v as num).toInt())),
     );
   }
 }

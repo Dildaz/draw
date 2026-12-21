@@ -473,12 +473,18 @@ class _DrawPageState extends State<DrawPage> with TickerProviderStateMixin {
           const SizedBox(width: 10),
           CozyButton(
             label: _vm.myStepNumber == _vm.myTotalSteps ? app.t('Done') : 'Next',
-            icon: Icons.arrow_forward_rounded,
+            icon: Icons.play_circle_fill_rounded,
             expanded: false,
             height: 40,
             fontSize: 15,
             color: stepReady ? AppColors.green : AppColors.coral,
-            onPressed: _vm.myDone ? null : _vm.nextStep,
+            onPressed: _vm.myDone
+                ? null
+                : () async {
+                    final earned = await app.adService.showRewardedAd();
+                    if (!earned || !mounted) return;
+                    _vm.nextStep();
+                  },
           ),
         ],
       ),
